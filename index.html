@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreeID: Calibrating Attention for Identity Preservation in Image-conditioned T2I Models</title>
+<meta name="claude:search" content="Academic project page for FreeID, an ICLR 2027 paper on training-free attention calibration for identity preservation in image-conditioned text-to-image diffusion models. Shows the title, author list, abstract, teaser and method figures, qualitative comparisons, quantitative result tables and a BibTeX block. Looks like a typical research paper landing page with a serif title, light paper background and figure sections.">
+<meta name="description" content="FreeID: a training-free attention calibration framework that improves identity preservation in image-conditioned text-to-image models. ICLR 2027.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBFAF8;--panel:#FFFFFF;--ink:#1A1A1E;--muted:#6B6B74;--faint:#95959E;--line:#E7E3DC;--accent:#42548A;--accent-soft:#EDF0F7;--pos:#2F6B45;--radius:12px}
+@media (prefers-color-scheme:dark){:root{--bg:#121214;--panel:#191919;--ink:#EDEDF0;--muted:#A0A0A8;--faint:#7A7A83;--line:#2C2C30;--accent:#9BB0E8;--accent-soft:#1D2234;--pos:#6FBF8E}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:16.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:940px;margin:0 auto;padding:0 24px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.01em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{padding:72px 0 8px;text-align:center}
+.venue{display:inline-block;font-size:12.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:6px 14px;border-radius:999px}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.18;margin:26px auto 0;max-width:820px}
+.authors{margin:26px auto 0;max-width:780px;font-size:17px;line-height:2}
+.authors a{color:var(--ink)}
+.authors sup{font-size:11px;color:var(--muted);font-weight:500}
+.affil{margin:12px auto 0;color:var(--muted);font-size:14.5px;line-height:1.8}
+.affil sup{font-size:10.5px}
+.note{margin-top:10px;color:var(--faint);font-size:13px}
+</style>
+<header class="hero wrap">
+  <span class="venue">ICLR 2027</span>
+  <h1>FreeID: Calibrating Attention for Identity Preservation in Image-conditioned T2I Models</h1>
+  <div class="authors">
+    Wongi Jeong<sup>1,*</sup>&ensp; Seunggyu Lee<sup>1,*</sup>&ensp; Suh Yoon Jeon<sup>1,*</sup>&ensp; Kyungryeol Lee<sup>1,*</sup>&ensp; Se Young Chun<sup>1,2,†</sup>
+  </div>
+  <div class="affil">
+    <sup>1</sup>Dept. of Electrical and Computer Engineering&ensp;<sup>2</sup>INMC &amp; IPAI<br>
+    Seoul National University, Republic of Korea
+  </div>
+  <div class="note">*Equal contribution&ensp;·&ensp;†Corresponding author</div>
+</header>
+
+<style>
+.links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:34px 0 56px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font-size:14.5px;font-weight:500;transition:border-color .15s,transform .15s}
+.btn:hover{border-color:var(--accent);color:var(--accent);text-decoration:none;transform:translateY(-1px)}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<nav class="links wrap">
+  <!-- TODO: replace # with real URLs -->
+  <a class="btn" href="https://openreview.net/forum?id=9eaH7FWdY7"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper</a>
+  <a class="btn" href="#"><svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2.5z"/><path d="M8 7h8M8 11h6"/></svg>arXiv</a>
+  <a class="btn" href="#"><svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>Code</a>
+  <a class="btn" href="#bibtex"><svg viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>BibTeX</a>
+</nav>
+
+<style>
+figure{margin:0}
+.fig img{width:100%;height:auto;display:block;border-radius:var(--radius);border:1px solid var(--line);background:#fff}
+figcaption{margin-top:14px;color:var(--muted);font-size:14px;line-height:1.6}
+figcaption b{color:var(--ink);font-weight:600}
+</style>
+<section class="wrap fig">
+  <figure>
+    <img src="assets/teaser.jpg" alt="FreeID improves identity preservation across viewpoint changes compared with the FLUX.2-klein baseline.">
+    <figcaption><b>FreeID</b> is a training-free attention calibration framework that enhances identity preservation from a single reference image in image-conditioned text-to-image (IT2I) models.</figcaption>
+  </figure>
+</section>
+
+<style>
+section.block{padding:62px 0 0}
+.label{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:18px}
+h2{font-size:27px;margin:0 0 18px}
+p{margin:0 0 18px}
+.lead{font-size:17px;color:var(--ink)}
+.tldr{border-left:3px solid var(--accent);background:var(--accent-soft);padding:20px 24px;border-radius:0 var(--radius) var(--radius) 0;margin:0 0 34px}
+.tldr p{margin:0;font-size:16.5px}
+.tldr em{font-style:normal;font-weight:600}
+hr{border:0;border-top:1px solid var(--line);max-width:940px;margin:62px auto 0}
+</style>
+<section class="block wrap">
+  <div class="label">Abstract</div>
+  <div class="tldr"><p><em>TL;DR.</em> IT2I models already know <em>where</em> to look in a reference image, but not <em>how much</em>. FreeID injects a sparse, closed-form-calibrated attention bias on identity-critical facial links at inference time, with no training.</p></div>
+  <p>Text-to-Image (T2I) diffusion models have driven rapid progress in personalized image generation, yet preserving subject identity from a reference image remains a central challenge. Conventional pipelines add identity through per-subject optimization or learned identity-conditioning modules trained on large-scale data. More recently, image-conditioned T2I (IT2I) models condition on reference images natively, processing text, reference images, and generation tokens within a unified attention framework. Yet this native conditioning still fails in demanding cases such as cross-view generation or small-scale subjects.</p>
+  <p>Our analysis traces this failure to a specific mechanistic gap: IT2I models identify <em>which</em> reference tokens to attend to, but lack a mechanism to calibrate <em>how much</em> attention identity-critical features should receive, under-weighting them relative to peripheral ones; boosting facial attention alone recovers identity. Motivated by findings from human face recognition that internal facial regions carry disproportionate identity weight, we propose FreeID, a training-free framework that closes this gap at inference time. FreeID exploits the model's own attention responses to match reference facial keypoint tokens to their corresponding generation tokens, then injects sparse attention biases that amplify these identity-critical links, with magnitudes set by a closed-form bound on attention-output drift that adapts per token and step. Applied to state-of-the-art IT2I models, FreeID improves face similarity by up to 17.2% with negligible quality degradation, and further improves learned identity modules and image-to-video (I2V) models.</p>
+</section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:40px}
+.stat{background:var(--panel);padding:22px 20px}
+.stat .n{font-family:"Source Serif 4",serif;font-size:27px;font-weight:600;line-height:1.1}
+.stat .t{margin-top:6px;color:var(--muted);font-size:13px;line-height:1.5}
+@media (max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><div class="n">+17.2%</div><div class="t">Face similarity (AdaFace), best case</div></div>
+    <div class="stat"><div class="n">90.1%</div><div class="t">User preference over FLUX.2-klein</div></div>
+    <div class="stat"><div class="n">0</div><div class="t">Training, extra parameters, extra memory</div></div>
+    <div class="stat"><div class="n">+15.5%</div><div class="t">Average inference latency</div></div>
+  </div>
+</div>
+
+<hr>
+<section class="block wrap">
+  <div class="label">Analysis</div>
+  <h2>What IT2I models know, and what they do not</h2>
+  <p>Generation tokens in IT2I models already attend to the right place: each local region of the output concentrates on its corresponding region in the reference image, with higher reference attention in personalized regions (2.56) than in background regions (0.66). What is missing is allocation. Decomposing the personalized region shows that per-token reference attention is higher on peripheral features such as hair and clothing (2.73) than on the face itself (1.78).</p>
+  <p>This explains where identity drifts. Peripheral regions can be copied from the reference regardless of pose, but under a viewpoint change the face must be re-synthesized from weakly attended tokens, and at small scale those tokens are few to begin with. Raising facial attention alone, with the model unchanged, recovers identity, which makes the under-allocation causal rather than merely correlated.</p>
+  <figure class="fig">
+    <img src="assets/analysis.jpg" alt="Attention maps showing that IT2I models focus on hair and clothing rather than facial features, and the effect of attention bias injection.">
+    <figcaption><b>Misaligned attention allocation.</b> (a) Attention maps reveal disproportionate focus on peripheral features rather than identity-defining facial features (highlighted in cyan). (b) Applying attention bias to facial regions during intermediate denoising steps improves identity preservation.</figcaption>
+  </figure>
+</section>
+
+<hr>
+<section class="block wrap">
+  <div class="label">Method</div>
+  <h2>Two stages, entirely at inference time</h2>
+  <p><b>Face token matching.</b> A face recognition model detects semantic facial keypoints in the reference image, and each keypoint category is mapped to reference token indices. Aggregating the attention those reference tokens receive gives a response map over generation tokens, thresholded by Otsu's method to obtain keypoint-aligned generation tokens at every denoising step, without any VAE decoding.</p>
+  <p><b>Attention bias injection.</b> For each keypoint-aligned generation token, we keep only the top-ranked reference tokens whose cumulative attention mass reaches r = 0.8, and add a bias to those logits alone. Amplifying all reference tokens instead pulls in background, hair and color-related regions and causes contamination.</p>
+  <p><b>Adaptive bias selection.</b> The bias magnitude is not a tuned constant. We bound the attention-output drift it induces in closed form, so a single parameter τ determines a per-token, per-step magnitude. An architecture-aware rule, τ ≈ 1.5 / (N<sub>blocks</sub> N<sub>steps</sub>), closely tracks the empirically selected τ on all three backbones and serves as a starting point for new architectures.</p>
+  <figure class="fig">
+    <img src="assets/method.png" alt="Overall framework of FreeID: face token matching followed by attention bias injection across denoising steps.">
+    <figcaption><b>Overall framework.</b> Text, reference image and generating tokens enter the IT2I model as one multimodal sequence. (a) Facial keypoints in the reference are matched to generating tokens through attention analysis. (b) The most attended reference tokens for each facial keypoint token form an injection mask, which receives an adaptive bias.</figcaption>
+  </figure>
+</section>
+
+<hr>
+<section class="block wrap">
+  <div class="label">Results</div>
+  <h2>Qualitative comparison</h2>
+  <p>FreeID better preserves face shape, eye region and nose structure under limited facial resolution or substantial view transformation, while the backbone's handling of lighting, background and scene layout is left intact.</p>
+  <figure class="fig">
+    <img src="assets/qualitative.jpg" alt="Qualitative comparison between base IT2I models and FreeID on FLUX.2-klein and LongCat-Image-Edit-Turbo.">
+    <figcaption><b>Qualitative comparison on IT2I backbones.</b> Improvements hold in challenging settings, including viewpoint changes and small face scales.</figcaption>
+  </figure>
+</section>
+
+<style>
+.tbl{margin-top:34px;overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:600px}
+caption{text-align:left;padding:18px 22px 0;color:var(--muted);font-size:14px}
+th,td{padding:11px 22px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+tbody tr:last-child td{border-bottom:0}
+tr.sub td{background:var(--accent-soft);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;padding:9px 22px}
+tr.ours{font-weight:600}
+tr.ours td:first-child{color:var(--accent)}
+.d{color:var(--pos);font-weight:500;font-size:12.5px;margin-left:5px}
+.d.n{color:var(--faint)}
+</style>
+<section class="wrap">
+  <div class="tbl">
+    <table>
+      <caption>Face similarity, image quality and text alignment across three IT2I backbones.</caption>
+      <thead><tr><th>Model</th><th>InsightFace ↑</th><th>AdaFace ↑</th><th>CLIP-IQA ↑</th><th>CLIP-T ↑</th></tr></thead>
+      <tbody>
+        <tr class="sub"><td colspan="5">Unsplash</td></tr>
+        <tr><td>FLUX.2-klein</td><td>0.478</td><td>0.446</td><td>0.655</td><td>0.236</td></tr>
+        <tr class="ours"><td>+ FreeID</td><td>0.537<span class="d">+12.3%</span></td><td>0.504<span class="d">+13.0%</span></td><td>0.656<span class="d">+0.2%</span></td><td>0.236<span class="d n">0.0%</span></td></tr>
+        <tr><td>FLUX.2-dev</td><td>0.709</td><td>0.670</td><td>0.652</td><td>0.234</td></tr>
+        <tr class="ours"><td>+ FreeID</td><td>0.749<span class="d">+5.6%</span></td><td>0.710<span class="d">+6.0%</span></td><td>0.651<span class="d n">−0.2%</span></td><td>0.234<span class="d n">0.0%</span></td></tr>
+        <tr><td>LongCat-Image-Edit-Turbo</td><td>0.633</td><td>0.589</td><td>0.664</td><td>0.236</td></tr>
+        <tr class="ours"><td>+ FreeID</td><td>0.665<span class="d">+5.1%</span></td><td>0.624<span class="d">+5.9%</span></td><td>0.664<span class="d n">0.0%</span></td><td>0.236<span class="d n">0.0%</span></td></tr>
+        <tr class="sub"><td colspan="5">CelebA</td></tr>
+        <tr><td>FLUX.2-klein</td><td>0.417</td><td>0.401</td><td>0.670</td><td>0.231</td></tr>
+        <tr class="ours"><td>+ FreeID</td><td>0.485<span class="d">+16.3%</span></td><td>0.470<span class="d">+17.2%</span></td><td>0.670<span class="d n">0.0%</span></td><td>0.230<span class="d n">−0.4%</span></td></tr>
+        <tr><td>FLUX.2-dev</td><td>0.639</td><td>0.621</td><td>0.676</td><td>0.230</td></tr>
+        <tr class="ours"><td>+ FreeID</td><td>0.678<span class="d">+6.1%</span></td><td>0.663<span class="d">+6.8%</span></td><td>0.677<span class="d">+0.1%</span></td><td>0.229<span class="d n">−0.4%</span></td></tr>
+        <tr><td>LongCat-Image-Edit-Turbo</td><td>0.511</td><td>0.494</td><td>0.700</td><td>0.233</td></tr>
+        <tr class="ours"><td>+ FreeID</td><td>0.546<span class="d">+6.8%</span></td><td>0.529<span class="d">+7.1%</span></td><td>0.698<span class="d n">−0.3%</span></td><td>0.232<span class="d n">−0.4%</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+</style>
+<section class="wrap">
+  <div class="two">
+    <div class="tbl">
+      <table style="min-width:0">
+        <caption>User study: preference for identity preservation (114 participants).</caption>
+        <thead><tr><th>Model</th><th>Pref. (%)</th></tr></thead>
+        <tbody>
+          <tr><td>FLUX.2-klein</td><td>9.94</td></tr>
+          <tr class="ours"><td>+ FreeID</td><td>90.06</td></tr>
+          <tr><td>FLUX.2-dev</td><td>18.75</td></tr>
+          <tr class="ours"><td>+ FreeID</td><td>81.25</td></tr>
+          <tr><td>LongCat</td><td>12.74</td></tr>
+          <tr class="ours"><td>+ FreeID</td><td>87.26</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tbl">
+      <table style="min-width:0">
+        <caption>Generalization to personalization methods and I2V models.</caption>
+        <thead><tr><th>Model</th><th>InsightFace ↑</th><th>AdaFace ↑</th></tr></thead>
+        <tbody>
+          <tr><td>PuLID</td><td>0.721</td><td>0.677</td></tr>
+          <tr class="ours"><td>+ FreeID</td><td>0.735</td><td>0.685</td></tr>
+          <tr><td>DreamO</td><td>0.758</td><td>0.736</td></tr>
+          <tr class="ours"><td>+ FreeID</td><td>0.804</td><td>0.786</td></tr>
+          <tr><td>Wan2.2</td><td>0.752</td><td>0.723</td></tr>
+          <tr class="ours"><td>+ FreeID</td><td>0.780</td><td>0.755</td></tr>
+          <tr><td>Hunyuan-I2V</td><td>0.786</td><td>0.768</td></tr>
+          <tr class="ours"><td>+ FreeID</td><td>0.839</td><td>0.826</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+#bibtex{scroll-margin-top:24px}
+.cite{position:relative;margin-top:22px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden}
+.cite pre{margin:0;padding:22px;overflow-x:auto;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;line-height:1.75;color:var(--ink)}
+.copy{position:absolute;top:12px;right:12px;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:8px;padding:5px 12px;font:500 12.5px Inter,sans-serif;cursor:pointer}
+.copy:hover{color:var(--accent);border-color:var(--accent)}
+footer{padding:56px 0 72px;color:var(--faint);font-size:13.5px;text-align:center}
+</style>
+<hr>
+<section class="block wrap" id="bibtex">
+  <div class="label">Citation</div>
+  <div class="cite">
+    <button class="copy" id="copyBtn">Copy</button>
+    <pre id="bib">@inproceedings{jeong2027freeid,
+  title     = {{FreeID}: Calibrating Attention for Identity Preservation
+               in Image-conditioned {T2I} Models},
+  author    = {Jeong, Wongi and Lee, Seunggyu and Jeon, Suh Yoon and
+               Lee, Kyungryeol and Chun, Se Young},
+  booktitle = {The Fifteenth International Conference on Learning Representations},
+  year      = {2027},
+  url       = {https://openreview.net/forum?id=9eaH7FWdY7}
+}</pre>
+  </div>
+</section>
+
+<footer class="wrap">Seoul National University&ensp;·&ensp;ICLR 2027</footer>
+
+<script>
+document.getElementById('copyBtn').addEventListener('click', async (e) => {
+  try {
+    await navigator.clipboard.writeText(document.getElementById('bib').textContent);
+    e.target.textContent = 'Copied';
+    setTimeout(() => { e.target.textContent = 'Copy'; }, 1600);
+  } catch (err) {
+    e.target.textContent = 'Select manually';
+    setTimeout(() => { e.target.textContent = 'Copy'; }, 1600);
+  }
+});
+</script>
+</body>
+</html>
